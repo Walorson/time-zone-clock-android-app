@@ -121,6 +121,11 @@ class MainActivity : ComponentActivity() {
                                 TimeActivity::class.java
                             )
 
+                            intent.putStringArrayListExtra(
+                                "selected_cities",
+                                ArrayList(selectedCities)
+                            )
+
                             context.startActivity(intent)
                         }
                     )

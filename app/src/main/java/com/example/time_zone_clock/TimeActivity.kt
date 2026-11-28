@@ -32,15 +32,14 @@ import com.example.time_zone_clock.ui.theme.TimezoneclockTheme
 class TimeActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        val selectedCities =
+            intent.getStringArrayListExtra("selected_cities")
+                ?: arrayListOf()
+
         enableEdgeToEdge()
         setContent {
             TimezoneclockTheme {
-                val cities = listOf(
-                    Triple("Sydney", "Australia", "+10h"),
-                    Triple("London", "United Kingdom", "-1h"),
-                    Triple("Tokyo", "Japan", "+8h"),
-                    Triple("New York", "United States", "-6h")
-                )
 
                 Column(
                     modifier = Modifier
@@ -110,13 +109,13 @@ class TimeActivity : ComponentActivity() {
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
 
-                        items(cities) { city ->
+                        items(selectedCities) { city ->
 
                             TimeZoneButton(
-                                city = city.first,
-                                country = city.second,
+                                city = city,
+                                country = "...",
                                 time = "6:00:00",
-                                offset = city.third
+                                offset = "-6h"
                             )
                         }
                     }
