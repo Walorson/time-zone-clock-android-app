@@ -52,6 +52,17 @@ class TimeActivity : ComponentActivity() {
         DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", Locale("pl", "PL"))
     )
 
+    val cityTimeZones = mapOf(
+        "Warsaw" to ("Poland" to "Europe/Warsaw"),
+        "London" to ("United Kingdom" to "Europe/London"),
+        "New York" to ("United States" to "America/New_York"),
+        "Los Angeles" to ("United States" to "America/Los_Angeles"),
+        "Lisbon" to ("Portugal" to "Europe/Lisbon"),
+        "Sydney" to ("Australia" to "Australia/Sydney"),
+        "Tokyo" to ("Japan" to "Asia/Tokyo"),
+        "Dubai" to ("United Arab Emirates" to "Asia/Dubai")
+    )
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -127,38 +138,50 @@ class TimeActivity : ComponentActivity() {
 
                     // LISTA MIAST
                     LazyColumn(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
+                        items(items = selectedCities) { city ->
 
-                        items(selectedCities) { city ->
+                            val cityInfo = cityTimeZones[city]
+
+                            val country = cityInfo?.first ?: "Nieznany kraj"
+                            val zoneId = cityInfo?.second?.let { zone ->
+                                ZoneId.of(zone)
+                            } ?: ZoneId.systemDefault()
+
+                            val cityTime = ZonedDateTime.now(zoneId)
+
+                            val formattedTime = cityTime.format(
+                                DateTimeFormatter.ofPattern("HH:mm:ss")
+                            )
+
+                            val localOffset = ZoneId.systemDefault()
+                                .rules
+                                .getOffset(cityTime.toInstant())
+
+                            val cityOffset = cityTime.offset
+
+                            val difference = (cityOffset.totalSeconds - localOffset.totalSeconds) / 3600
+
+                            val currentOffset = when {
+                                difference > 0 -> "+${difference}h"
+                                difference < 0 -> "${difference}h"
+                                else -> "0h"
+                            }
 
                             TimeZoneButton(
                                 city = city,
-                                country = "...",
-                                time = "6:00:00",
-                                offset = "-6h"
+                                country = country,
+                                time = formattedTime,
+                                offset = currentOffset
                             )
                         }
                     }
                 }
             }
         }
-    }
-}
-
-@Composable
-fun Greeting2(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview2() {
-    TimezoneclockTheme {
-        Greeting2("Android")
     }
 }

@@ -63,6 +63,7 @@ class MainActivity : ComponentActivity() {
                     "Lisbon" to "Portugal",
                     "Sydney" to "Australia",
                     "Tokyo" to "Japan",
+                    "Dubai" to "United Arab Emirates"
                 )
 
                 Column(
