@@ -2,6 +2,7 @@ package com.example.time_zone_clock
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -36,6 +37,11 @@ import androidx.core.graphics.component2
 import com.example.time_zone_clock.ui.theme.TimezoneclockTheme
 
 class MainActivity : ComponentActivity() {
+    override fun onDestroy() {
+        super.onDestroy()
+        Log.d("CYKL_ZYCIA", "MainActivity: onDestroy()")
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()

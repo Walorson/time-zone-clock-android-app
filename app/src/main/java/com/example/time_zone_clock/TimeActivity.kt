@@ -1,6 +1,7 @@
 package com.example.time_zone_clock
 
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -28,8 +29,29 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.time_zone_clock.ui.theme.TimezoneclockTheme
+import java.time.ZonedDateTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 class TimeActivity : ComponentActivity() {
+    override fun onDestroy() {
+        super.onDestroy()
+        Log.d("CYKL_ZYCIA", "TimeActivity: onDestroy()")
+    }
+
+    val currentDateTime = ZonedDateTime.now(
+        ZoneId.systemDefault()
+    )
+
+    val currentTime = currentDateTime.format(
+        DateTimeFormatter.ofPattern("HH:mm:ss", Locale("pl", "PL"))
+    )
+
+    val currentDate = currentDateTime.format(
+        DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", Locale("pl", "PL"))
+    )
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -67,7 +89,7 @@ class TimeActivity : ComponentActivity() {
                         Spacer(modifier = Modifier.height(8.dp))
 
                         Text(
-                            text = "12:00:00",
+                            text = currentTime,
                             fontSize = 48.sp,
                             fontWeight = FontWeight.Bold,
                             fontFamily = FontFamily.Serif,
@@ -77,7 +99,7 @@ class TimeActivity : ComponentActivity() {
                         Spacer(modifier = Modifier.height(6.dp))
 
                         Text(
-                            text = "środa, 25 listopada 2026",
+                            text = currentDate,
                             fontSize = 15.sp,
                             fontFamily = FontFamily.Serif,
                             color = Color(0xFF755C43)
