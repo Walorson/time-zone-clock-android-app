@@ -33,24 +33,21 @@ import java.time.ZonedDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.delay
 
 class TimeActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         Log.d("CYKL_ZYCIA", "TimeActivity: onDestroy()")
     }
-
-    val currentDateTime = ZonedDateTime.now(
-        ZoneId.systemDefault()
-    )
-
-    val currentTime = currentDateTime.format(
-        DateTimeFormatter.ofPattern("HH:mm:ss", Locale("pl", "PL"))
-    )
-
-    val currentDate = currentDateTime.format(
-        DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", Locale("pl", "PL"))
-    )
 
     val cityTimeZones = mapOf(
         "Warsaw" to ("Poland" to "Europe/Warsaw"),
@@ -72,6 +69,38 @@ class TimeActivity : ComponentActivity() {
 
         enableEdgeToEdge()
         setContent {
+
+            var currentDateTime by rememberSaveable {
+                mutableStateOf(
+                    ZonedDateTime.now(ZoneId.systemDefault())
+                )
+            }
+
+            LaunchedEffect(Unit) {
+                this@TimeActivity.lifecycle.repeatOnLifecycle(
+                    Lifecycle.State.RESUMED
+                ) {
+                    while (true) {
+                        currentDateTime = ZonedDateTime.now(
+                            ZoneId.systemDefault()
+                        )
+
+                        delay(1000L)
+                    }
+                }
+            }
+
+            val currentTime = currentDateTime.format(
+                DateTimeFormatter.ofPattern("HH:mm:ss")
+            )
+
+            val currentDate = currentDateTime.format(
+                DateTimeFormatter.ofPattern(
+                    "EEEE, d MMMM yyyy",
+                    Locale("pl", "PL")
+                )
+            )
+
             TimezoneclockTheme {
 
                 Column(
@@ -152,7 +181,7 @@ class TimeActivity : ComponentActivity() {
                                 ZoneId.of(zone)
                             } ?: ZoneId.systemDefault()
 
-                            val cityTime = ZonedDateTime.now(zoneId)
+                            val cityTime = currentDateTime.withZoneSameInstant(zoneId)
 
                             val formattedTime = cityTime.format(
                                 DateTimeFormatter.ofPattern("HH:mm:ss")
