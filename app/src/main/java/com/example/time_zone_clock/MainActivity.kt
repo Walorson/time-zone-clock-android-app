@@ -1,6 +1,5 @@
 package com.example.time_zone_clock
 
-import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -16,23 +15,7 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             TimezoneclockTheme {
-
-                CitySelectionScreen(
-                    onShowTime = { selectedCities ->
-
-                        val intent = Intent(
-                            this@MainActivity,
-                            TimeActivity::class.java
-                        )
-
-                        intent.putStringArrayListExtra(
-                            "selected_cities",
-                            ArrayList(selectedCities)
-                        )
-
-                        startActivity(intent)
-                    }
-                )
+                AppNavigation()
             }
         }
     }

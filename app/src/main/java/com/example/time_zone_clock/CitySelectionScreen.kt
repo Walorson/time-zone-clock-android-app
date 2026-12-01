@@ -6,6 +6,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
@@ -18,9 +19,11 @@ fun CitySelectionScreen(
     onShowTime: (List<String>) -> Unit
 ) {
 
-    var selectedCities by remember {
-        mutableStateOf(setOf<String>())
+    var savedCities by rememberSaveable {
+        mutableStateOf(arrayListOf<String>())
     }
+
+    val selectedCities = savedCities.toSet()
 
     Column(
         modifier = Modifier
@@ -61,7 +64,7 @@ fun CitySelectionScreen(
                     country = city.country,
                     selectedCities = selectedCities,
                     onSelectionChange = {
-                        selectedCities = it
+                        savedCities = ArrayList(it)
                     }
                 )
             }
