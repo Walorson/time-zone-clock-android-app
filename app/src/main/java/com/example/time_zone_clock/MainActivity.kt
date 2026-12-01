@@ -54,18 +54,6 @@ class MainActivity : ComponentActivity() {
                     mutableStateOf(setOf<String>())
                 }
 
-                // Lista dostępnych miast
-                val cities = listOf(
-                    "Warsaw" to "Poland",
-                    "London" to "United Kingdom",
-                    "New York" to "United States",
-                    "Los Angeles" to "United States",
-                    "Lisbon" to "Portugal",
-                    "Sydney" to "Australia",
-                    "Tokyo" to "Japan",
-                    "Dubai" to "United Arab Emirates"
-                )
-
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -106,11 +94,10 @@ class MainActivity : ComponentActivity() {
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
 
-                        items(cities) { (city, country) ->
-
+                        items(cities) { city ->
                             ChoiceButton(
-                                city = city,
-                                country = country,
+                                city = city.name,
+                                country = city.country,
                                 selectedCities = selectedCities,
                                 onSelectionChange = {
                                     selectedCities = it

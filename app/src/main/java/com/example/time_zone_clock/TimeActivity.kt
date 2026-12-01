@@ -49,23 +49,16 @@ class TimeActivity : ComponentActivity() {
         Log.d("CYKL_ZYCIA", "TimeActivity: onDestroy()")
     }
 
-    val cityTimeZones = mapOf(
-        "Warsaw" to ("Poland" to "Europe/Warsaw"),
-        "London" to ("United Kingdom" to "Europe/London"),
-        "New York" to ("United States" to "America/New_York"),
-        "Los Angeles" to ("United States" to "America/Los_Angeles"),
-        "Lisbon" to ("Portugal" to "Europe/Lisbon"),
-        "Sydney" to ("Australia" to "Australia/Sydney"),
-        "Tokyo" to ("Japan" to "Asia/Tokyo"),
-        "Dubai" to ("United Arab Emirates" to "Asia/Dubai")
-    )
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         val selectedCities =
             intent.getStringArrayListExtra("selected_cities")
                 ?: arrayListOf()
+
+        val filteredCities = cities.filter {
+            it.name in selectedCities
+        }
 
         enableEdgeToEdge()
         setContent {
@@ -172,28 +165,24 @@ class TimeActivity : ComponentActivity() {
                             .weight(1f),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        items(items = selectedCities) { city ->
+                        items(filteredCities) { city ->
 
-                            val cityInfo = cityTimeZones[city]
+                            val zoneId = ZoneId.of(city.zoneId)
 
-                            val country = cityInfo?.first ?: "Nieznany kraj"
-                            val zoneId = cityInfo?.second?.let { zone ->
-                                ZoneId.of(zone)
-                            } ?: ZoneId.systemDefault()
-
-                            val cityTime = currentDateTime.withZoneSameInstant(zoneId)
+                            val cityTime = currentDateTime
+                                .withZoneSameInstant(zoneId)
 
                             val formattedTime = cityTime.format(
                                 DateTimeFormatter.ofPattern("HH:mm:ss")
                             )
 
-                            val localOffset = ZoneId.systemDefault()
-                                .rules
-                                .getOffset(cityTime.toInstant())
-
+                            val localOffset = currentDateTime.offset
                             val cityOffset = cityTime.offset
 
-                            val difference = (cityOffset.totalSeconds - localOffset.totalSeconds) / 3600
+                            val difference = (
+                                    cityOffset.totalSeconds -
+                                            localOffset.totalSeconds
+                                    ) / 3600
 
                             val currentOffset = when {
                                 difference > 0 -> "+${difference}h"
@@ -202,8 +191,8 @@ class TimeActivity : ComponentActivity() {
                             }
 
                             TimeZoneButton(
-                                city = city,
-                                country = country,
+                                city = city.name,
+                                country = city.country,
                                 time = formattedTime,
                                 offset = currentOffset
                             )
